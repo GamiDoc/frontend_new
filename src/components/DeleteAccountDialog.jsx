@@ -6,6 +6,8 @@ import { useAuth } from '../context/AuthContext';
 function DeleteAccountDialog({ onCancel, onDeleted }) {
     const { user, deleteAccount } = useAuth();
     const [password, setPassword] = useState('');
+    // Without a password (Google sign-in only) the email address confirms.
+    const hasPassword = user?.has_password !== false;
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState(null);
 
@@ -20,18 +22,28 @@ function DeleteAccountDialog({ onCancel, onDeleted }) {
     async function handleSubmit(e) {
         e.preventDefault();
         if (!password) {
-            setError('Enter your password to confirm.');
+            setError(
+                hasPassword
+                    ? 'Enter your password to confirm.'
+                    : 'Type your email address to confirm.',
+            );
             return;
         }
         setBusy(true);
         setError(null);
         try {
-            await deleteAccount(password);
+            await deleteAccount(
+                hasPassword ? { password } : { email: password.trim() },
+            );
             onDeleted();
         } catch (err) {
             setBusy(false);
             if (err.code === 'WRONG_PASSWORD') {
-                setError('The password is not correct.');
+                setError(
+                    hasPassword
+                        ? 'The password is not correct.'
+                        : 'The email address does not match your account.',
+                );
             } else if (err.code === 'NETWORK_ERROR') {
                 setError(
                     'Unable to connect to the server. Please check your connection and try again.',
@@ -63,15 +75,17 @@ function DeleteAccountDialog({ onCancel, onDeleted }) {
                     </p>
                 </div>
                 <label className="delete-account-label">
-                    Type your password to confirm
+                    {hasPassword
+                        ? 'Type your password to confirm'
+                        : 'Type your email address to confirm'}
                     <input
-                        type="password"
+                        type={hasPassword ? 'password' : 'email'}
                         value={password}
                         onChange={(e) => {
                             setPassword(e.target.value);
                             setError(null);
                         }}
-                        autoComplete="current-password"
+                        autoComplete={hasPassword ? 'current-password' : 'off'}
                         disabled={busy}
                         autoFocus
                     />

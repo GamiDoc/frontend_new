@@ -88,6 +88,9 @@ function AccountSection({ user, projectCount, onOpenDashboard }) {
 
 /* ── Password ─────────────────────────────────────────────────────────── */
 function PasswordSection() {
+    // Users who sign in only with Google have no password: they can set one.
+    const { user, markHasPassword } = useAuth();
+    const hasPassword = user?.has_password !== false;
     const [open, setOpen] = useState(false);
     const [current, setCurrent] = useState('');
     const [next, setNext] = useState('');
@@ -104,7 +107,8 @@ function PasswordSection() {
 
     async function handleSubmit(e) {
         e.preventDefault();
-        if (!current) return setError('Enter your current password.');
+        if (hasPassword && !current)
+            return setError('Enter your current password.');
         if (!passwordIsValid(next))
             return setError(
                 'The new password does not follow the rules below.',
@@ -116,7 +120,8 @@ function PasswordSection() {
         setBusy(true);
         setError(null);
         try {
-            await accountApi.changePassword(current, next);
+            await accountApi.changePassword(hasPassword ? current : '', next);
+            markHasPassword();
             close();
             setDone(true);
         } catch (err) {
@@ -137,8 +142,14 @@ function PasswordSection() {
                 <>
                     {done && (
                         <p className="profile-success" role="status">
-                            Password changed. Every other device where you were
+                            Password saved. Every other device where you were
                             logged in has been logged out.
+                        </p>
+                    )}
+                    {!hasPassword && !done && (
+                        <p className="profile-hint">
+                            You sign in with Google. Set a password to log in
+                            with your email too.
                         </p>
                     )}
                     <div className="profile-actions">
@@ -150,7 +161,7 @@ function PasswordSection() {
                                 setOpen(true);
                             }}
                         >
-                            Change password
+                            {hasPassword ? 'Change password' : 'Set a password'}
                         </button>
                     </div>
                 </>
@@ -160,21 +171,23 @@ function PasswordSection() {
                     onSubmit={handleSubmit}
                     noValidate
                 >
-                    <label className="profile-label">
-                        Current password
-                        <input
-                            type="password"
-                            className="project-type-input"
-                            value={current}
-                            autoComplete="current-password"
-                            autoFocus
-                            onChange={(e) => {
-                                setCurrent(e.target.value);
-                                setError(null);
-                            }}
-                            disabled={busy}
-                        />
-                    </label>
+                    {hasPassword && (
+                        <label className="profile-label">
+                            Current password
+                            <input
+                                type="password"
+                                className="project-type-input"
+                                value={current}
+                                autoComplete="current-password"
+                                autoFocus
+                                onChange={(e) => {
+                                    setCurrent(e.target.value);
+                                    setError(null);
+                                }}
+                                disabled={busy}
+                            />
+                        </label>
+                    )}
                     <label className="profile-label">
                         New password
                         <input
@@ -182,6 +195,7 @@ function PasswordSection() {
                             className="project-type-input"
                             value={next}
                             autoComplete="new-password"
+                            autoFocus={!hasPassword}
                             aria-describedby="profile-password-rules"
                             onChange={(e) => {
                                 setNext(e.target.value);

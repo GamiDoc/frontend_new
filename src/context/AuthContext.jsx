@@ -81,6 +81,21 @@ export function AuthProvider({ children }) {
         [applyAuthResult],
     );
 
+    const loginWithGoogle = useCallback(
+        async (credential) => {
+            const result = await authApi.googleLogin(credential);
+            applyAuthResult(result);
+            activityApi.record('frontend.auth.google', { page: 'auth' });
+            return result;
+        },
+        [applyAuthResult],
+    );
+
+    // After setting a password the user is no longer "Google only"
+    const markHasPassword = useCallback(() => {
+        setUser((u) => (u ? { ...u, has_password: true } : u));
+    }, []);
+
     const register = useCallback(
         async (email, password) => {
             const result = await authApi.register(email, password);
@@ -133,8 +148,8 @@ export function AuthProvider({ children }) {
 
     // The server closes the session too; here only the local state is cleared
     const deleteAccount = useCallback(
-        async (password) => {
-            await authApi.deleteAccount(password);
+        async (confirmation) => {
+            await authApi.deleteAccount(confirmation);
             clearLogoutTimer();
             setAccessToken(null);
             setUser(null);
@@ -183,6 +198,8 @@ export function AuthProvider({ children }) {
                 user,
                 loading,
                 login,
+                loginWithGoogle,
+                markHasPassword,
                 register,
                 logout,
                 verifyEmail,

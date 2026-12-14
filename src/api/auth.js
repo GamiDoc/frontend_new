@@ -14,8 +14,14 @@ export const authApi = {
 
     logout: () => api.post('/auth/logout'),
 
-    // Deletes the logged-in user's account and all its projects (password required)
-    deleteAccount: (password) => api.delete('/auth/me', { password }),
+    // Sign in with Google: client id ('' when off), then the ID token Google gives
+    googleConfig: () => api.get('/auth/google/config'),
+    googleLogin: (credential) => api.post('/auth/google', { credential }),
+
+    // Deletes the logged-in user's account and all its projects: confirmed with the
+    // password, or with the email address for a user without one (Google only)
+    deleteAccount: ({ password, email }) =>
+        api.delete('/auth/me', password ? { password } : { email }),
 
     // Email verification and password reset (links sent by email: /?verify=… and /?reset=…)
     verifyEmail: (token) => api.post('/auth/verify-email', { token }),

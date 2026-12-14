@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
+import GoogleSignInButton from './GoogleSignInButton';
 import { authApi } from '../api/auth';
 import { PASSWORD_RULES, passwordIsValid } from '../utils/passwordRules';
 
@@ -508,6 +509,25 @@ function AuthModal({ mode: initialMode, token, onClose, onSuccess }) {
                               }[mode]}
                     </button>
                 </form>
+                {(mode === 'login' || mode === 'register') && (
+                    <GoogleSignInButton
+                        text={
+                            mode === 'register'
+                                ? 'signup_with'
+                                : 'continue_with'
+                        }
+                        onSuccess={done}
+                        onError={(err) =>
+                            setGlobalError(
+                                err.code === 'GOOGLE_EMAIL_UNVERIFIED'
+                                    ? 'Your Google account email is not verified.'
+                                    : err.code === 'NETWORK_ERROR'
+                                      ? 'Unable to connect to the server. Please check your connection and try again.'
+                                      : 'Google sign-in failed. Please try again.',
+                            )
+                        }
+                    />
+                )}
             </>
         );
     }
