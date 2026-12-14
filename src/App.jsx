@@ -17,9 +17,11 @@ import DesignSpark from './pages/design/DesignSpark';
 import DesignSection from './pages/design/DesignSection';
 import DesignDashboard from './pages/design/DesignDashboard';
 import AuthModal from './components/AuthModal';
+import LoginRequired from './components/LoginRequired';
 import DraftResumeBanner from './components/DraftResumeBanner';
 import { useWizard } from './context/WizardContext';
 import { useDesign } from './context/DesignContext';
+import { useAuth } from './context/AuthContext';
 
 function LandingPage({ onOpenLogin, onOpenSignup }) {
     const { draftAvailable, resumeDraft, discardDraft } = useWizard();
@@ -62,6 +64,18 @@ function LandingPage({ onOpenLogin, onOpenSignup }) {
 
 function ProjectDetailWrapper({ onOpenLogin, onOpenSignup }) {
     const { currentProjectId } = useWizard();
+    const { user, loading } = useAuth();
+    // A page left open after the session expired must not keep showing the project
+    if (loading) return null;
+    if (!user) {
+        return (
+            <LoginRequired
+                message="Please log in to access this project"
+                onOpenLogin={onOpenLogin}
+                onOpenSignup={onOpenSignup}
+            />
+        );
+    }
     return (
         <ProjectDetail
             projectId={currentProjectId}

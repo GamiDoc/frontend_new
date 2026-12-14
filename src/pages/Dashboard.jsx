@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import LoginRequired from '../components/LoginRequired';
 import Icon from '../components/Icon';
 import { projectApi } from '../api/project';
 import { designApi } from '../api/design';
@@ -133,16 +134,11 @@ function Dashboard({ onOpenLogin, onOpenSignup }) {
 
     if (!user) {
         return (
-            <div>
-                <Navbar onLogin={onOpenLogin} onSignup={onOpenSignup} />
-                <div className="dashboard-unauthenticated">
-                    <h2>Please log in to access your dashboard</h2>
-                    <button className="btn btn-primary" onClick={onOpenLogin}>
-                        Log In
-                    </button>
-                </div>
-                <Footer />
-            </div>
+            <LoginRequired
+                message="Please log in to access your dashboard"
+                onOpenLogin={onOpenLogin}
+                onOpenSignup={onOpenSignup}
+            />
         );
     }
 
