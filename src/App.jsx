@@ -23,6 +23,7 @@ import DraftResumeBanner from './components/DraftResumeBanner';
 import { useWizard } from './context/WizardContext';
 import { useDesign } from './context/DesignContext';
 import { useAuth } from './context/AuthContext';
+import AIKeyPrompt from './components/AIKeyPrompt';
 
 function LandingPage({ onOpenLogin, onOpenSignup }) {
     const { draftAvailable, resumeDraft, discardDraft } = useWizard();
@@ -156,6 +157,7 @@ function App() {
 
     return (
         <div className="page">
+            <AIKeyPrompt />
             {authModal && (
                 <AuthModal
                     key={authModal}

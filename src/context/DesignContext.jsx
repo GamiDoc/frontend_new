@@ -20,6 +20,7 @@ import {
     sectionProgress,
     hasAnyValue,
 } from '../data/designSections';
+import { confirmAIKey } from '../utils/aiKeyGate';
 
 /* ═══════════════════════════════════════════════════════════════════════════
    DesignContext — stato e logica della sezione Design System
@@ -627,6 +628,7 @@ export function DesignProvider({ children }) {
     // Stessa Spark rimandata: il backend riavvia l'AI solo sulle sezioni vuote (quelle
     // compilate, dall'utente o dall'AI, restano). Si resta sulla pagina corrente.
     const retryPrefill = useCallback(async () => {
+        if (!(await confirmAIKey())) return false;
         setSaving(true);
         setError(null);
         try {
@@ -814,6 +816,7 @@ export function DesignProvider({ children }) {
     // l'avanzamento arriva in status.reportJob, riletto dal polling.
     const generateReport = useCallback(
         async (format) => {
+            if (!(await confirmAIKey())) return null;
             setError(null);
             try {
                 const result = await designApi.generatePDF(

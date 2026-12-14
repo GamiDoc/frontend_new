@@ -164,3 +164,12 @@
     border-color: var(--gd-inputs-border);
     background: #f5f7fb;
 }
+
+/* Shared AI key popup (components/AIKeyPrompt.jsx) */
+.confirm-dialog.ai-key-prompt {
+    max-width: 460px;
+}
+.confirm-dialog .ai-key-prompt-hint {
+    font-size: 13px;
+    margin-top: -6px;
+}

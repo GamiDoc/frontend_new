@@ -4,6 +4,7 @@ import { projectApi } from '../api/project';
 import { useWizard } from '../context/WizardContext';
 import ReportProgress from './design/ReportProgress';
 import ConfirmDialog from './ConfirmDialog';
+import { confirmAIKey } from '../utils/aiKeyGate';
 
 /* "Let the AI fill in the evaluation" — top of the evaluation set-up (step 1).
 
@@ -98,6 +99,7 @@ function EvaluationAiFill() {
 
     async function start() {
         setConfirming(false);
+        if (!(await confirmAIKey())) return;
         setStarting(true);
         setError(null);
         try {

@@ -23,6 +23,7 @@ import {
     designSummary,
     EVALUATION_STEP_TO_PAGE,
 } from '../data/projectProcesses';
+import { confirmAIKey } from '../utils/aiKeyGate';
 
 function formatDate(iso) {
     if (!iso) return '—';
@@ -153,6 +154,7 @@ function ProjectDetail({ projectId, onOpenLogin, onOpenSignup }) {
     // job lives in the design status (status.reportJob), so its progress is shown also
     // after leaving the page and coming back, or when it was started from the overview.
     async function handleDesignPDF(format) {
+        if (!(await confirmAIKey())) return;
         setBusy(`design-${format}`);
         setError(null);
         try {

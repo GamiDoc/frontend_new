@@ -4,6 +4,7 @@ import DesignStepHeader from '../../components/design/DesignStepHeader';
 import SaveDraftButton from '../../components/design/SaveDraftButton';
 import { useDesign } from '../../context/DesignContext';
 import { SPARK_STEP, DESIGN_SECTIONS } from '../../data/designSections';
+import { confirmAIKey } from '../../utils/aiKeyGate';
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -134,6 +135,32 @@ function PrefillProgress({ prefill, onContinue, continueLabel }) {
     );
 }
 
+const PENDING_SPARK = 'gamidoc.sparkPending';
+
+function keepPendingSpark(text) {
+    try {
+        sessionStorage.setItem(PENDING_SPARK, text);
+    } catch {
+        /* ignore */
+    }
+}
+
+function readPendingSpark() {
+    try {
+        return sessionStorage.getItem(PENDING_SPARK);
+    } catch {
+        return null;
+    }
+}
+
+function clearPendingSpark() {
+    try {
+        sessionStorage.removeItem(PENDING_SPARK);
+    } catch {
+        /* ignore */
+    }
+}
+
 function DesignSpark({ onOpenLogin, onOpenSignup }) {
     const {
         status,
@@ -147,17 +174,26 @@ function DesignSpark({ onOpenLogin, onOpenSignup }) {
         continueWithoutWaiting,
         prefillMissing,
     } = useDesign();
-    const [text, setText] = useState(status?.spark || '');
+    // Notes typed before going to add an AI key (popup) come back here unsaved
+    const [text, setText] = useState(
+        () => readPendingSpark() ?? (status?.spark || ''),
+    );
+    // Read once: StrictMode runs the state initializer twice, so clear it after mount
+    useEffect(clearPendingSpark, []);
     const trimmed = text.trim();
     const changed = trimmed !== (status?.spark || '');
     // Busy also while a prefill started earlier is still running (e.g. coming back here).
     const busy = saving || awaitingPrefill || prefillRunning;
     const showProgress = prefillRunning && prefill;
 
-    function handleContinue() {
+    async function handleContinue() {
         // Same Spark: re-run the AI only if some sections it could not draft are still empty.
         if (!trimmed || (!changed && prefillMissing.length === 0))
             return skipSpark();
+        if (!(await confirmAIKey())) {
+            keepPendingSpark(text);
+            return null;
+        }
         return submitSpark(text);
     }
 

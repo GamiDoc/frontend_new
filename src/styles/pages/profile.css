@@ -409,3 +409,25 @@
         font-size: 24px;
     }
 }
+
+/* Way back to the page of the "use your own AI key" popup */
+.profile-return {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--gd-inputs-border, #d0d5dd);
+    border-radius: 10px;
+    background: #f5f7fb;
+}
+.profile-return p {
+    margin: 0;
+    font-size: 14px;
+}
+.profile-return--ready {
+    border-color: #abefc6;
+    background: #ecfdf3;
+}

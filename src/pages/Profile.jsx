@@ -6,6 +6,7 @@ import DeleteAccountDialog from '../components/DeleteAccountDialog';
 import { PasswordRules } from '../components/AuthModal';
 import { useAuth } from '../context/AuthContext';
 import { useWizard } from '../context/WizardContext';
+import { clearAIKeyReturn, readAIKeyReturn } from '../utils/aiKeyGate';
 import { accountApi } from '../api/account';
 import { projectApi } from '../api/project';
 import { passwordIsValid } from '../utils/passwordRules';
@@ -457,7 +458,33 @@ function KeyHelp() {
     );
 }
 
+/* Came here from the "use your own AI key" popup: a way back to that page. */
+function AIKeyReturn({ ready, paused, returnPage, onReturn }) {
+    return (
+        <div
+            className={`profile-return${ready ? ' profile-return--ready' : ''}`}
+        >
+            <p>
+                {ready
+                    ? 'Your key is ready: the AI will use it from now on.'
+                    : paused
+                      ? 'Resume your key here, then go back to where you were.'
+                      : 'Add your key here, then go back to where you were.'}
+            </p>
+            <button
+                type="button"
+                className={ready ? 'btn btn-primary' : 'btn btn-outline-dark'}
+                onClick={() => onReturn(returnPage)}
+            >
+                {ready ? 'Back to where you were' : 'Go back without it'}
+            </button>
+        </div>
+    );
+}
+
 function AIKeySection() {
+    const { setPage } = useWizard();
+    const [returnPage] = useState(readAIKeyReturn);
     const [status, setStatus] = useState(null);
     const [loadError, setLoadError] = useState(false);
     const [editing, setEditing] = useState(false);
@@ -481,6 +508,21 @@ function AIKeySection() {
             cancelled = true;
         };
     }, []);
+
+    // From the popup: show the key section, with the key form open if there is no key
+    const cameFromPopup = Boolean(returnPage);
+    const loaded = Boolean(status);
+    useEffect(() => {
+        if (!cameFromPopup || !loaded) return;
+        document
+            .getElementById('profile-ai-key')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, [cameFromPopup, loaded]);
+
+    function goBack(page) {
+        clearAIKeyReturn();
+        setPage(page);
+    }
 
     function apply(next) {
         setStatus(next);
@@ -664,6 +706,19 @@ function AIKeySection() {
 
     return (
         <Section id="profile-ai-key" title="AI key" description={description}>
+            {returnPage && (
+                <AIKeyReturn
+                    ready={
+                        status.configured &&
+                        !status.paused &&
+                        !status.unreadable &&
+                        !editing
+                    }
+                    paused={status.paused && !status.unreadable}
+                    returnPage={returnPage}
+                    onReturn={goBack}
+                />
+            )}
             {status.configured && (
                 <div className="profile-key">
                     <div className="profile-key-row">

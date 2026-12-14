@@ -8,6 +8,7 @@ import {
 } from '../data/designReports';
 import Icon from './Icon';
 import ReportProgress from './design/ReportProgress';
+import { confirmAIKey } from '../utils/aiKeyGate';
 
 /* The two documents of the UX evaluation in the Evaluation step (projects only), like the
    design report and the GDD: "Generate the plan" (built from the data, seconds) and
@@ -66,6 +67,7 @@ function EvaluationDocuments({ projectId }) {
     }, [runningJobId, job, projectId]);
 
     async function generate(format) {
+        if (!(await confirmAIKey())) return;
         setStarting(format);
         setError(null);
         try {

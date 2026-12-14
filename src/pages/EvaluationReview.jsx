@@ -9,6 +9,7 @@ import { sessionApi } from '../api/session';
 import { projectApi } from '../api/project';
 import { documentFileName } from '../utils/documentName';
 import EvaluationDocuments from '../components/EvaluationDocuments';
+import { confirmAIKey } from '../utils/aiKeyGate';
 
 function EvaluationReview({ onOpenLogin, onOpenSignup }) {
     const {
@@ -176,6 +177,7 @@ function EvaluationReview({ onOpenLogin, onOpenSignup }) {
     }
 
     async function handleDownloadPDF() {
+        if (!(await confirmAIKey())) return;
         setPdfError(null);
         setGenerating(true);
         try {
