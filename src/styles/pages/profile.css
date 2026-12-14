@@ -122,6 +122,22 @@
     color: #b42318;
 }
 
+/* Parts of a section (Security: password, other devices) */
+.profile-part {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.profile-part + .profile-part {
+    padding-top: 16px;
+    border-top: 1px solid var(--gd-border-section);
+}
+.profile-part h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+}
+
 /* Account facts */
 .profile-facts {
     display: flex;
@@ -265,6 +281,10 @@
     gap: 8px;
     padding-top: 12px;
     border-top: 1px solid var(--gd-border-section);
+}
+.profile-usage:first-child {
+    border-top: none;
+    padding-top: 0;
 }
 .profile-usage-head {
     display: flex;

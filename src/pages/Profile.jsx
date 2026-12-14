@@ -16,7 +16,7 @@ const NETWORK_ERROR =
 // Page sections, in order: they also make the side navigation.
 const SECTIONS = [
     { id: 'profile-account', label: 'Account' },
-    { id: 'profile-security', label: 'Password' },
+    { id: 'profile-security', label: 'Security' },
     { id: 'profile-ai-key', label: 'AI key' },
     { id: 'profile-danger', label: 'Delete account' },
 ];
@@ -131,16 +131,14 @@ function PasswordSection() {
     }
 
     return (
-        <Section
-            id="profile-security"
-            title="Password"
-            description="Used to log in with your email."
-        >
+        <div className="profile-part">
+            <h3>Password</h3>
             {!open ? (
                 <>
                     {done && (
                         <p className="profile-success" role="status">
-                            Password changed.
+                            Password changed. Every other device where you were
+                            logged in has been logged out.
                         </p>
                     )}
                     <div className="profile-actions">
@@ -220,12 +218,111 @@ function PasswordSection() {
                     </div>
                 </form>
             )}
+        </div>
+    );
+}
+
+/* ── Other sessions ───────────────────────────────────────────────────── */
+function SessionsPart() {
+    const [confirming, setConfirming] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState(null);
+    const [done, setDone] = useState(false);
+
+    async function endOthers() {
+        setBusy(true);
+        setError(null);
+        try {
+            await accountApi.endOtherSessions();
+            setConfirming(false);
+            setDone(true);
+        } catch (err) {
+            setError(
+                errorText(err, 'The other devices could not be logged out.'),
+            );
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return (
+        <div className="profile-part">
+            <h3>Other devices</h3>
+            <p className="profile-muted">
+                Log out of GamiDoc on every other browser and device. You stay
+                logged in here. Do it if you used a shared computer or think
+                someone else knows your password.
+            </p>
+            {done && (
+                <p className="profile-success" role="status">
+                    All other devices have been logged out.
+                </p>
+            )}
+            {error && (
+                <p className="profile-error" role="alert">
+                    {error}
+                </p>
+            )}
+            <div className="profile-actions">
+                {confirming ? (
+                    <span className="profile-confirm">
+                        <span>Log out everywhere else?</span>
+                        <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={endOthers}
+                            disabled={busy}
+                        >
+                            {busy ? 'Logging out…' : 'Yes, log them out'}
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-outline-dark"
+                            onClick={() => setConfirming(false)}
+                            disabled={busy}
+                        >
+                            Cancel
+                        </button>
+                    </span>
+                ) : (
+                    <button
+                        type="button"
+                        className="btn btn-outline-dark"
+                        onClick={() => {
+                            setDone(false);
+                            setConfirming(true);
+                        }}
+                    >
+                        Log out other devices
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function SecuritySection() {
+    return (
+        <Section id="profile-security" title="Security">
+            <PasswordSection />
+            <SessionsPart />
         </Section>
     );
 }
 
 /* ── Own OpenRouter key: usage reported by OpenRouter ─────────────────── */
-function KeyUsage() {
+function usageError(err) {
+    return err.code === 'INVALID_KEY'
+        ? 'OpenRouter refuses this key now: replace it or remove it.'
+        : errorText(err, 'The usage could not be loaded.');
+}
+
+// fetchUsage: the user's own key (default) or the GamiDoc key shared by everyone.
+function KeyUsage({
+    fetchUsage = accountApi.getAIKeyUsage,
+    title = 'Today on OpenRouter',
+    showCredit = true,
+}) {
     const [usage, setUsage] = useState(null);
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -233,38 +330,22 @@ function KeyUsage() {
     const load = useCallback(() => {
         setLoading(true);
         setError(null);
-        return accountApi
-            .getAIKeyUsage()
+        return fetchUsage()
             .then(setUsage)
-            .catch((err) =>
-                setError(
-                    err.code === 'INVALID_KEY'
-                        ? 'OpenRouter refuses this key now: replace it or remove it.'
-                        : errorText(err, 'The usage could not be loaded.'),
-                ),
-            )
+            .catch((err) => setError(usageError(err)))
             .finally(() => setLoading(false));
-    }, []);
+    }, [fetchUsage]);
 
     useEffect(() => {
         let cancelled = false;
-        accountApi
-            .getAIKeyUsage()
+        fetchUsage()
             .then((u) => !cancelled && setUsage(u))
-            .catch(
-                (err) =>
-                    !cancelled &&
-                    setError(
-                        err.code === 'INVALID_KEY'
-                            ? 'OpenRouter refuses this key now: replace it or remove it.'
-                            : errorText(err, 'The usage could not be loaded.'),
-                    ),
-            )
+            .catch((err) => !cancelled && setError(usageError(err)))
             .finally(() => !cancelled && setLoading(false));
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [fetchUsage]);
 
     const free = usage?.freeRequests;
     const percent =
@@ -275,7 +356,7 @@ function KeyUsage() {
     return (
         <div className="profile-usage" aria-live="polite">
             <div className="profile-usage-head">
-                <span className="profile-usage-title">Today on OpenRouter</span>
+                <span className="profile-usage-title">{title}</span>
                 <button
                     type="button"
                     className="profile-link"
@@ -313,7 +394,8 @@ function KeyUsage() {
                         requests used · {free.remaining} left · resets at
                         midnight UTC
                     </p>
-                    {usage.creditLimit !== null &&
+                    {showCredit &&
+                        usage.creditLimit !== null &&
                         usage.creditRemaining !== null && (
                             <p className="profile-small">
                                 Credit limit of this key: $
@@ -590,6 +672,17 @@ function AIKeySection() {
                 </div>
             )}
 
+            {!editing &&
+                (!status.configured || status.paused || status.unreadable) && (
+                    <div className="profile-key">
+                        <KeyUsage
+                            fetchUsage={accountApi.getSharedAIKeyUsage}
+                            title="GamiDoc shared key (in use for you): today"
+                            showCredit={false}
+                        />
+                    </div>
+                )}
+
             {(!status.configured || editing) && keyForm}
 
             {status.configured && !editing && (
@@ -697,12 +790,10 @@ function ProfileNav() {
                     aria-current={active === s.id ? 'true' : undefined}
                     onClick={() => {
                         setActive(s.id);
-                        document
-                            .getElementById(s.id)
-                            ?.scrollIntoView({
-                                behavior: 'smooth',
-                                block: 'start',
-                            });
+                        document.getElementById(s.id)?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start',
+                        });
                     }}
                 >
                     {s.label}
@@ -769,7 +860,7 @@ function Profile({ onOpenLogin, onOpenSignup }) {
                             projectCount={projectCount}
                             onOpenDashboard={() => setPage('dashboard')}
                         />
-                        <PasswordSection />
+                        <SecuritySection />
                         <AIKeySection />
                         <Section
                             id="profile-danger"
