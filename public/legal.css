@@ -1,0 +1,68 @@
+/* Privacy policy and terms of service (static pages in /public) */
+body {
+    margin: 0;
+    font-family:
+        Roboto,
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        sans-serif;
+    color: #1a1a1a;
+    background: #f4f4f4;
+    line-height: 1.6;
+}
+.legal-bar {
+    background: #000;
+    padding: 16px 24px;
+}
+.legal-bar a {
+    color: #fff;
+    font-size: 24px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.legal {
+    max-width: 760px;
+    margin: 32px auto 64px;
+    padding: 32px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+}
+.legal h1 {
+    margin: 0;
+    font-size: 30px;
+}
+.legal h2 {
+    margin: 28px 0 8px;
+    font-size: 19px;
+}
+.legal-date {
+    margin: 4px 0 20px;
+    color: #666;
+    font-size: 14px;
+}
+.legal ul {
+    padding-left: 22px;
+}
+.legal li {
+    margin-bottom: 6px;
+}
+.legal a {
+    color: #1a1a1a;
+}
+.legal-links {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid #eee;
+    font-size: 14px;
+}
+@media (max-width: 640px) {
+    .legal {
+        margin: 0;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        padding: 20px 16px;
+    }
+}

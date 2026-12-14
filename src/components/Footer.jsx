@@ -39,9 +39,9 @@ function Footer() {
 
                 <nav className="footer-column" aria-label="Legal">
                     <h4>Legal</h4>
-                    <ConstructionLink>Privacy policy</ConstructionLink>
-                    <ConstructionLink>Terms of use</ConstructionLink>
-                    <ConstructionLink>Contact</ConstructionLink>
+                    <a href="/privacy.html">Privacy policy</a>
+                    <a href="/terms.html">Terms of service</a>
+                    <a href="mailto:enrico.bolognesi004@gmail.com">Contact</a>
                 </nav>
             </div>
 
