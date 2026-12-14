@@ -66,6 +66,7 @@
 @import './pages/evaluation-review.css';
 @import './pages/dashboard.css';
 @import './pages/project-detail.css';
+@import './pages/profile.css';
 /* Design System pages*/
 @import './pages/design-spark.css';
 @import './pages/design-context.css';

@@ -74,9 +74,9 @@ function PasswordInput({
 }
 
 // The password rules, ticked live as the user types.
-function PasswordRules({ password }) {
+export function PasswordRules({ password, id = 'password-rules' }) {
     return (
-        <ul className="auth-rules" id="password-rules">
+        <ul className="auth-rules" id={id}>
             {PASSWORD_RULES.map((rule) => {
                 const ok = rule.test(password);
                 return (

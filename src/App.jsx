@@ -13,6 +13,7 @@ import CustomConstruct from './pages/CustomConstruct';
 import EvaluationReview from './pages/EvaluationReview';
 import Dashboard from './pages/Dashboard';
 import ProjectDetail from './pages/ProjectDetail';
+import Profile from './pages/Profile';
 import DesignSpark from './pages/design/DesignSpark';
 import DesignSection from './pages/design/DesignSection';
 import DesignDashboard from './pages/design/DesignDashboard';
@@ -182,6 +183,7 @@ function App() {
             )}
             {page === 'evaluation' && <EvaluationReview {...wizardProps} />}
             {page === 'dashboard' && <Dashboard {...navProps} />}
+            {page === 'profile' && <Profile {...navProps} />}
             {page === 'project-detail' && (
                 <ProjectDetailWrapper {...navProps} />
             )}
